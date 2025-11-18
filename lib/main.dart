@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'cart_controller.dart';
+import 'cart_page.dart';
 import 'restaurants_page.dart';
+import 'widgets/global_fabs.dart';
 
 Future<void> _launchRestaurantsPage(BuildContext context) async {
   final Uri restaurantsUrl = Uri.parse('https://quickserve.in/restaurants');
@@ -34,28 +37,45 @@ void main() {
   runApp(const QuickServeApp());
 }
 
-class QuickServeApp extends StatelessWidget {
+class QuickServeApp extends StatefulWidget {
   const QuickServeApp({super.key});
+
+  @override
+  State<QuickServeApp> createState() => _QuickServeAppState();
+}
+
+class _QuickServeAppState extends State<QuickServeApp> {
+  final CartController _cartController = CartController();
+
+  @override
+  void dispose() {
+    _cartController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     const brandBrown = Color(0xFF8C3E04);
 
-    return MaterialApp(
-      title: 'QuickServe',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: brandBrown),
-        scaffoldBackgroundColor: Colors.white,
-        useMaterial3: true,
-        textTheme: Theme.of(context).textTheme.apply(
-              fontFamily: 'SF Pro Display',
-            ),
+    return CartProvider(
+      controller: _cartController,
+      child: MaterialApp(
+        title: 'QuickServe',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(seedColor: brandBrown),
+          scaffoldBackgroundColor: Colors.white,
+          useMaterial3: true,
+          textTheme: Theme.of(context).textTheme.apply(
+                fontFamily: 'SF Pro Display',
+              ),
+        ),
+        home: const QuickServeHome(),
+        routes: {
+          RestaurantsPage.routeName: (context) => const RestaurantsPage(),
+          CartPage.routeName: (context) => const CartPage(),
+        },
       ),
-      home: const QuickServeHome(),
-      routes: {
-        RestaurantsPage.routeName: (context) => const RestaurantsPage(),
-      },
     );
   }
 }
@@ -69,6 +89,7 @@ class QuickServeHome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      bottomNavigationBar: const GlobalFooterNav(isOnHomePage: true),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(

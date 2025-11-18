@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/restaurants.dart';
 import 'main.dart';
 import 'restaurant_detail_page.dart';
+import 'widgets/global_fabs.dart';
 
 class RestaurantsPage extends StatefulWidget {
   const RestaurantsPage({super.key});
@@ -45,6 +46,7 @@ class _RestaurantsPageState extends State<RestaurantsPage> {
 
     return Scaffold(
       backgroundColor: Colors.white,
+      bottomNavigationBar: const GlobalFooterNav(),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -68,8 +70,7 @@ class _RestaurantsPageState extends State<RestaurantsPage> {
             ),
             Expanded(
               child: ListView.separated(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                padding: const EdgeInsets.fromLTRB(24, 12, 24, 140),
                 itemBuilder: (context, index) {
                   final restaurant = filtered[index];
                   return _RestaurantCard(
