@@ -1,4 +1,34 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'restaurants_page.dart';
+
+Future<void> _launchRestaurantsPage(BuildContext context) async {
+  final Uri restaurantsUrl = Uri.parse('https://quickserve.in/restaurants');
+
+  final bool launched = await launchUrl(
+    restaurantsUrl,
+    mode: LaunchMode.externalApplication,
+  );
+
+  if (!launched && context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Could not open QuickServe restaurants.'),
+      ),
+    );
+  }
+}
+
+Future<void> _openRestaurantsPage(BuildContext context) async {
+  try {
+    await Navigator.of(context).pushNamed(RestaurantsPage.routeName);
+  } catch (_) {
+    if (context.mounted) {
+      await _launchRestaurantsPage(context);
+    }
+  }
+}
 
 void main() {
   runApp(const QuickServeApp());
@@ -23,6 +53,9 @@ class QuickServeApp extends StatelessWidget {
             ),
       ),
       home: const QuickServeHome(),
+      routes: {
+        RestaurantsPage.routeName: (context) => const RestaurantsPage(),
+      },
     );
   }
 }
@@ -131,7 +164,7 @@ class _HeroSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
-            onPressed: () {},
+            onPressed: () => _openRestaurantsPage(context),
             child: const Text(
               'Order Now',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
@@ -298,7 +331,7 @@ class _ReadyToSaveSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
-            onPressed: () {},
+            onPressed: () => _openRestaurantsPage(context),
             child: const Text(
               'Start Ordering Today',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
