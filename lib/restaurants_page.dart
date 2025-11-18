@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'data/restaurants.dart';
 import 'main.dart';
+import 'restaurant_detail_page.dart';
 
 class RestaurantsPage extends StatefulWidget {
   const RestaurantsPage({super.key});
@@ -71,7 +72,14 @@ class _RestaurantsPageState extends State<RestaurantsPage> {
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 itemBuilder: (context, index) {
                   final restaurant = filtered[index];
-                  return _RestaurantCard(restaurant: restaurant);
+                  return _RestaurantCard(
+                    restaurant: restaurant,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        RestaurantDetailPage.routeFor(restaurant),
+                      );
+                    },
+                  );
                 },
                 separatorBuilder: (_, __) => const SizedBox(height: 16),
                 itemCount: filtered.length,
@@ -147,80 +155,91 @@ class _RestaurantsHero extends StatelessWidget {
 }
 
 class _RestaurantCard extends StatelessWidget {
-  const _RestaurantCard({required this.restaurant});
+  const _RestaurantCard({
+    required this.restaurant,
+    required this.onTap,
+  });
 
   final Restaurant restaurant;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final isOpen = restaurant.isOpen;
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade200),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.03),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      restaurant.name,
-                      style: textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      restaurant.cuisinesSummary,
-                      style: textTheme.bodyMedium?.copyWith(
-                        color: Colors.black54,
-                      ),
-                    ),
-                  ],
-                ),
+        child: Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.grey.shade200),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.03),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
               ),
-              const SizedBox(width: 16),
-              _RatingPill(rating: restaurant.rating),
             ],
           ),
-          const SizedBox(height: 16),
-          Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          restaurant.name,
+                          style: textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          restaurant.cuisinesSummary,
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: Colors.black54,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  _RatingPill(rating: restaurant.rating),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Text(
+                    restaurant.availabilityLabel,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: Colors.black87,
+                    ),
+                  ),
+                  const Spacer(),
+                  _StatusChip(
+                    isOpen: isOpen,
+                    text: isOpen ? 'Open' : 'Closed',
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
               Text(
-                restaurant.availabilityLabel,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: Colors.black87,
-                ),
-              ),
-              const Spacer(),
-              _StatusChip(
-                isOpen: isOpen,
-                text: isOpen ? 'Open' : 'Closed',
+                '• ${restaurant.scheduleText}',
+                style: textTheme.bodySmall?.copyWith(color: Colors.black54),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            isOpen ? '• ${restaurant.scheduleText}' : '• ${restaurant.scheduleText}',
-            style: textTheme.bodySmall?.copyWith(color: Colors.black54),
-          ),
-        ],
+        ),
       ),
     );
   }
