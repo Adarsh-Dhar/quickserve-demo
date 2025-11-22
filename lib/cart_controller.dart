@@ -39,6 +39,8 @@ class CartController extends ChangeNotifier {
 
   bool contains(MenuItem item) => _items.containsKey(item);
 
+  int getQuantity(MenuItem item) => _items[item] ?? 0;
+
   void add(MenuItem item) {
     _items.update(item, (value) => value + 1, ifAbsent: () => 1);
     notifyListeners();

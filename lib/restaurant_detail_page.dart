@@ -22,11 +22,20 @@ class RestaurantDetailPage extends StatefulWidget {
 
 class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
   String? _selectedCategory;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
     super.initState();
     _selectedCategory = null;
+  }
+
+  void _toggleSidebar() {
+    if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+      _scaffoldKey.currentState?.closeDrawer();
+    } else {
+      _scaffoldKey.currentState?.openDrawer();
+    }
   }
 
   @override
@@ -43,12 +52,17 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
         : const <MenuCategory>[];
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: Colors.white,
       bottomNavigationBar: const GlobalFooterNav(),
       appBar: AppBar(
         backgroundColor: QuickServeHome.brandBrown,
         foregroundColor: Colors.white,
         title: Text(widget.restaurant.name),
+        leading: IconButton(
+          icon: const Icon(Icons.menu),
+          onPressed: _toggleSidebar,
+        ),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),
@@ -59,6 +73,18 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
           ),
         ],
       ),
+      drawer: hasMenu
+          ? _CategorySidebar(
+              categories: categories,
+              selectedCategory: _selectedCategory,
+              onCategorySelected: (value) {
+                setState(() {
+                  _selectedCategory = value;
+                });
+                _scaffoldKey.currentState?.closeDrawer();
+              },
+            )
+          : null,
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32)
             .copyWith(bottom: 140),
@@ -66,14 +92,6 @@ class _RestaurantDetailPageState extends State<RestaurantDetailPage> {
           _HeroCard(restaurant: widget.restaurant),
           const SizedBox(height: 24),
           if (hasMenu) ...[
-            _CategoriesWrap(
-              categories: categories,
-              selectedCategory: _selectedCategory,
-              onCategorySelected: (value) {
-                setState(() => _selectedCategory = value);
-              },
-            ),
-            const SizedBox(height: 24),
             for (final category in filteredCategories) ...[
               _MenuCategorySection(category: category),
               const SizedBox(height: 32),
@@ -140,8 +158,8 @@ class _HeroCard extends StatelessWidget {
   }
 }
 
-class _CategoriesWrap extends StatelessWidget {
-  const _CategoriesWrap({
+class _CategorySidebar extends StatelessWidget {
+  const _CategorySidebar({
     required this.categories,
     required this.selectedCategory,
     required this.onCategorySelected,
@@ -153,45 +171,70 @@ class _CategoriesWrap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    final totalItems = categories.fold<int>(0, (sum, c) => sum + c.itemCount);
+
+    return Drawer(
+      backgroundColor: Colors.white,
+      child: SafeArea(
+        child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Row(
       children: [
         Text(
           'Categories',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
               ),
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
           children: [
-            _CategoryChip(
+                  _SidebarCategoryItem(
               label: 'All',
-              count: categories.fold<int>(0, (sum, c) => sum + c.itemCount),
+                    count: totalItems,
               isSelected: selectedCategory == null,
               onTap: () => onCategorySelected(null),
             ),
+                  const SizedBox(height: 8),
             ...categories.map(
-              (category) => _CategoryChip(
+                    (category) => Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _SidebarCategoryItem(
                 label: category.name,
                 count: category.itemCount,
                 isSelected: selectedCategory == category.name,
                 onTap: () => onCategorySelected(
-                  selectedCategory == category.name ? null : category.name,
-                ),
+                          selectedCategory == category.name
+                              ? null
+                              : category.name,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
+class _SidebarCategoryItem extends StatelessWidget {
+  const _SidebarCategoryItem({
     required this.label,
     required this.count,
     required this.isSelected,
@@ -206,31 +249,58 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      borderRadius: BorderRadius.circular(999),
+      borderRadius: BorderRadius.circular(12),
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 10,
+          horizontal: 20,
+          vertical: 16,
         ),
         decoration: BoxDecoration(
           color: isSelected
               ? QuickServeHome.brandBrown.withOpacity(0.1)
-              : Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(999),
+              : Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected
                 ? QuickServeHome.brandBrown
-                : Colors.grey.shade300,
+                : Colors.grey.shade200,
+            width: isSelected ? 1.5 : 1,
           ),
         ),
-        child: Text(
-          '$label ($count)',
-          style: TextStyle(
-            fontWeight: FontWeight.w600,
-            color: isSelected ? QuickServeHome.brandBrown : Colors.black87,
-          ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  color: isSelected
+                      ? QuickServeHome.brandBrown
+                      : Colors.black87,
+                ),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? QuickServeHome.brandBrown
+                    : Colors.grey.shade300,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                count.toString(),
+                style: TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                  color: isSelected ? Colors.white : Colors.black87,
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -340,25 +410,66 @@ class _AddToCartButton extends StatelessWidget {
     return AnimatedBuilder(
       animation: cart,
       builder: (context, _) {
-        final isInCart = cart.contains(item);
+        final quantity = cart.getQuantity(item);
+        final isInCart = quantity > 0;
+
+        if (isInCart) {
+          return Container(
+            decoration: BoxDecoration(
+              color: QuickServeHome.brandBrown,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: QuickServeHome.brandBrown,
+                width: 1.4,
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  onPressed: () {
+                    cart.remove(item);
+                  },
+                  icon: const Icon(Icons.remove, color: Colors.white),
+                  padding: const EdgeInsets.all(8),
+                  constraints: const BoxConstraints(),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    quantity.toString(),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 16,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    cart.add(item);
+                  },
+                  icon: const Icon(Icons.add, color: Colors.white),
+                  padding: const EdgeInsets.all(8),
+                  constraints: const BoxConstraints(),
+                ),
+              ],
+            ),
+          );
+        }
+
         return FilledButton(
           onPressed: () {
-            cart.toggleItem(item);
+            cart.add(item);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(
-                  isInCart
-                      ? '${item.name} removed from cart'
-                      : '${item.name} added to cart',
-                ),
+                content: Text('${item.name} added to cart'),
               ),
             );
           },
           style: FilledButton.styleFrom(
-            backgroundColor:
-                isInCart ? Colors.white : QuickServeHome.brandBrown,
-            foregroundColor:
-                isInCart ? QuickServeHome.brandBrown : Colors.white,
+            backgroundColor: QuickServeHome.brandBrown,
+            foregroundColor: Colors.white,
             side: const BorderSide(
               color: QuickServeHome.brandBrown,
               width: 1.4,
@@ -368,7 +479,7 @@ class _AddToCartButton extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
           ),
-          child: Text(isInCart ? 'Remove' : 'Add to Cart'),
+          child: const Text('Add to Cart'),
         );
       },
     );

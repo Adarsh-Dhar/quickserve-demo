@@ -43,10 +43,22 @@ class GlobalFooterNav extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: isOnHomePage
-                        ? null
-                        : () {
+                  child: isOnHomePage
+                      ? ElevatedButton.icon(
+                          onPressed: null,
+                          icon: const Icon(Icons.home_filled),
+                          label: const Text('Home'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: QuickServeHome.brandBrown,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        )
+                      : OutlinedButton.icon(
+                          onPressed: () {
                             Navigator.of(context).pushAndRemoveUntil(
                               MaterialPageRoute(
                                 builder: (_) => const QuickServeHome(),
@@ -54,65 +66,107 @@ class GlobalFooterNav extends StatelessWidget {
                               (_) => false,
                             );
                           },
-                    icon: const Icon(Icons.home_filled),
-                    label: const Text('Home'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: QuickServeHome.brandBrown,
-                      side: BorderSide(
-                        color: QuickServeHome.brandBrown.withOpacity(0.4),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                    ),
-                  ),
+                          icon: const Icon(Icons.home_filled),
+                          label: const Text('Home'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: QuickServeHome.brandBrown,
+                            side: BorderSide(
+                              color: QuickServeHome.brandBrown.withOpacity(0.4),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
-                  child: ElevatedButton.icon(
-                    onPressed: isOnCartPage
-                        ? null
-                        : () {
+                  child: isOnCartPage
+                      ? ElevatedButton.icon(
+                          onPressed: null,
+                          icon: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              const Icon(Icons.shopping_cart),
+                              if (totalItems > 0)
+                                Positioned(
+                                  right: -10,
+                                  top: -10,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      totalItems.toString(),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: QuickServeHome.brandBrown,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                          label: const Text('Cart'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: QuickServeHome.brandBrown,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                          ),
+                        )
+                      : OutlinedButton.icon(
+                          onPressed: () {
                             Navigator.of(context).push(
                               MaterialPageRoute(
                                 builder: (_) => const CartPage(),
                               ),
                             );
                           },
-                    icon: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        const Icon(Icons.shopping_cart),
-                        if (totalItems > 0)
-                          Positioned(
-                            right: -10,
-                            top: -10,
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: const BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Text(
-                                totalItems.toString(),
-                                style: const TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                  color: QuickServeHome.brandBrown,
+                          icon: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              const Icon(Icons.shopping_cart),
+                              if (totalItems > 0)
+                                Positioned(
+                                  right: -10,
+                                  top: -10,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Text(
+                                      totalItems.toString(),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        color: QuickServeHome.brandBrown,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
+                            ],
+                          ),
+                          label: const Text('Cart'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: QuickServeHome.brandBrown,
+                            side: BorderSide(
+                              color: QuickServeHome.brandBrown.withOpacity(0.4),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
                             ),
                           ),
-                      ],
-                    ),
-                    label: const Text('Cart'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: QuickServeHome.brandBrown,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                    ),
-                  ),
+                        ),
                 ),
               ],
             ),
